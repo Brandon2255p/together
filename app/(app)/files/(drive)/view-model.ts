@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createFolder, deleteFolder, getDocuments, moveFile, moveToBin, renameFile, renameFolder, setFileTags, signedFileUrls } from "@/lib/actions/files";
 import { decryptFile } from "@/lib/files/crypto";
 import { openPendingTab, saveBlob, showInTab } from "@/lib/files/client/save";
+import { canOpenInTab } from "@/lib/files/safe-type";
 import {
   addedByName,
   countLabel,
@@ -98,8 +99,9 @@ export function useDocumentsViewModel(initial: Documents, together: Together, fo
 
   async function download(mode: "download" | "open") {
     if (!open || sheetBusy) return;
-    // a tab opened later than the tap is blocked as a pop-up
-    const tab = mode === "open" ? openPendingTab() : null;
+    // a tab opened later than the tap is blocked as a pop-up. A type that could run script is never shown on the app's
+    // origin, so "Open" saves those instead (lib/files/safe-type.ts)
+    const tab = mode === "open" && canOpenInTab(open.mimeType) ? openPendingTab() : null;
     setSheetBusy(mode);
     setSheetError(null);
     try {
