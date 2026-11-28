@@ -1,4 +1,5 @@
 import { createHMAC, createSHA256 } from "hash-wasm";
+import { safeBlobType } from "./safe-type";
 
 /**
  * Encryption for the shared Gallery and Files (docs/plans/shared-files.md). Each Together has its own 32-byte key
@@ -152,7 +153,8 @@ export async function encryptFile(file: Blob, together: TogetherKey, fileId: str
 
 /**
  * Decrypts a file. `keys` holds every version of the Together's key the app has (a file names the version that sealed
- * it). Anything changed, reordered, cut short or sealed for another file fails.
+ * it). Anything changed, reordered, cut short or sealed for another file fails. The Blob only keeps `type` when it
+ * can't run script (see safe-type.ts): any member can set a file's type, and a blob: URL has the app's origin.
  */
 export async function decryptFile(sealed: Blob, keys: ReadonlyMap<number, TogetherKey>, fileId: string, type = ""): Promise<Blob> {
   const header = readHeader(new Uint8Array(await sealed.slice(0, HEADER_BYTES).arrayBuffer()));
@@ -174,7 +176,7 @@ export async function decryptFile(sealed: Blob, keys: ReadonlyMap<number, Togeth
       throw new FileCryptoError("This file is damaged or isn't this file.");
     }
   }
-  return new Blob(parts, { type });
+  return new Blob(parts, { type: safeBlobType(type) });
 }
 
 /** the duplicate fingerprint: HMAC-SHA256 of the plaintext under the Together's dedupe key, as 64 hex characters */

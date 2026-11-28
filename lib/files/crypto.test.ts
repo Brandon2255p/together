@@ -21,6 +21,13 @@ describe("file encryption", async () => {
     }
   });
 
+  it("only keeps a type that can't run script on the app's origin", async () => {
+    const sealed = await encryptFile(new Blob(["<script>alert(1)</script>"]), keyA, id);
+    expect((await decryptFile(sealed, keyring(keyA), id, "application/pdf")).type).toBe("application/pdf");
+    expect((await decryptFile(sealed, keyring(keyA), id, "text/html")).type).toBe("application/octet-stream");
+    expect((await decryptFile(sealed, keyring(keyA), id, "image/svg+xml")).type).toBe("application/octet-stream");
+  });
+
   it("hides the content, and seals the same file differently each time", async () => {
     const secret = new Blob(["passport number A12345678"]);
     const one = await encryptFile(secret, keyA, id);
