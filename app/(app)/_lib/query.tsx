@@ -41,6 +41,16 @@ export function refreshScreens() {
 /** after switching, joining, making or leaving a Together: what this device kept belongs to the old one */
 export function forgetScreens() {
   getQueryClient().clear();
+  // the saved copy too, straight away: closing the tab before the next save mustn't bring the old Together back
+  void forgetSaved();
+}
+
+async function forgetSaved() {
+  try {
+    await persister.removeClient();
+  } catch {
+    // the next save replaces it anyway
+  }
 }
 
 /** signing out: nothing of this person's stays on the device */
