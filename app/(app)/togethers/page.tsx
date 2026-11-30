@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { listMyTogethers } from "@/lib/actions/together";
-import { must, requireTogether } from "../_lib/load";
 import { TogethersView } from "./view";
 
 export const metadata: Metadata = { title: "Your Togethers" };
 
-export default async function TogethersPage() {
-  await connection();
-  await requireTogether();
-  const togethers = must(await listMyTogethers(), "your Togethers");
-  return <TogethersView togethers={togethers} />;
+/** no data here: the view shows what this device kept, then what the server says (see _lib/use-screen.ts) */
+export default function TogethersPage() {
+  return <TogethersView />;
 }

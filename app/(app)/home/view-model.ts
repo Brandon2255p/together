@@ -1,5 +1,7 @@
 "use client";
 
+import { loadHome } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import type { Route } from "next";
 import { dueLabel, greeting, hourNow, longDate } from "@/lib/format";
 import { summarize } from "@/lib/challenges/streak";
@@ -82,4 +84,9 @@ export function useHomeViewModel(data: HomeViewData) {
     links: LINKS,
     error,
   };
+}
+
+/** Home's data, from this device first (see useScreen) */
+export function useHomeScreen() {
+  return useScreen(["home"], loadHome);
 }

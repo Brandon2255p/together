@@ -1,5 +1,7 @@
 "use client";
 
+import { loadChallenge } from "@/lib/actions/screens";
+import { useScreen } from "../../_lib/use-screen";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Celebration } from "@/components/challenges/celebrations";
@@ -170,4 +172,9 @@ export function useChallengeViewModel(data: ChallengeViewData): ChallengeScreenP
     deleting,
     error,
   };
+}
+
+/** a challenge's data, from this device first (see useScreen) */
+export function useChallengeScreen(id: string) {
+  return useScreen(["challenge", id], () => loadChallenge(id));
 }

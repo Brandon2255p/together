@@ -16,9 +16,14 @@ let listening = false;
 export function setUpPwa() {
   if (typeof window === "undefined") return;
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch((error: unknown) => {
-      console.warn("[pwa] service worker", error);
-    });
+    navigator.serviceWorker
+      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      // keep the main screens for offline, if this device doesn't have them yet (app/sw.ts)
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => registration.active?.postMessage({ type: "KEEP_SHELLS" }))
+      .catch((error: unknown) => {
+        console.warn("[pwa] service worker", error);
+      });
   }
   if (listening) return;
   listening = true;

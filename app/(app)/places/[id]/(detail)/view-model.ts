@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { loadPlace } from "@/lib/actions/screens";
+import { useScreen } from "../../../_lib/use-screen";
+import { useMemo, useState } from "react";
 import type { Route } from "next";
 import type { EventDraft } from "@/components/calendar/add-event-sheet";
 import type { PlaceAddressCard, PlacePhoto, PlacePlanRow } from "@/components/places/place-detail-screen";
 import type { VisitDraft } from "@/components/places/log-visit-sheet";
 import { addEvent } from "@/lib/actions/calendar";
-import { logVisit, setPlaceNote } from "@/lib/actions/places";
+import { getPlaceWithGoogle, logVisit, setPlaceNote } from "@/lib/actions/places";
 import { addDays, dayAndMonth, dayDate, dueLabel, todayKey } from "@/lib/format";
 import type { CalendarEvent, GooglePlaceDetails, Member, Place, Together } from "@/lib/models";
 import { hoursLabel } from "@/lib/places/preview";
@@ -280,4 +283,20 @@ function usePlanSheet(place: Place, together: Together, setPlans: SetState<Calen
       eyebrow: "Plan to go",
     },
   };
+}
+
+/**
+ * A place's data, from this device first (see useScreen). What Google says about it (photo, hours, rating) is fetched
+ * fresh each time and never saved on the device (Google's terms); the screen shows without it until it's back.
+ */
+export function usePlaceDetailScreen(id: string): PlaceDetailViewData | undefined {
+  const data = useScreen(["place", id], () => loadPlace(id));
+  const { data: google } = useQuery({
+    queryKey: ["place-google", id],
+    queryFn: async () => (await getPlaceWithGoogle(id)).data?.google ?? null,
+    meta: { persist: false },
+    staleTime: 5 * 60 * 1000,
+    enabled: !!data?.place.googlePlaceId,
+  });
+  return useMemo(() => (data ? { ...data, google: google ?? null } : undefined), [data, google]);
 }

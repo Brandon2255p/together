@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 /**
- * State that starts from what the server page loaded, and starts over whenever the page loads it again (after
- * `router.refresh()`, for instance when the other person changed something). Between loads it's ordinary state, so
+ * State that starts from a screen's loaded data, and starts over whenever that data loads again (useScreen refreshes
+ * it, for instance when the other person changed something). Between loads it's ordinary state, so
  * view-models can update it optimistically.
  */
 export function useServerState<T>(server: T) {

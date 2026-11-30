@@ -1,5 +1,8 @@
 "use client";
 
+import { forgetScreens, refreshScreens } from "../_lib/query";
+import { loadTogether } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import { useEffect, useState } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
@@ -102,7 +105,7 @@ export function useTogetherViewModel(initial: Together, usage: StorageUsage | nu
       return;
     }
     closeMember();
-    router.refresh();
+    refreshScreens();
   }
 
   async function remove() {
@@ -127,7 +130,7 @@ export function useTogetherViewModel(initial: Together, usage: StorageUsage | nu
       return;
     }
     closeMember();
-    router.refresh();
+    refreshScreens();
   }
 
   async function renewCode() {
@@ -157,7 +160,7 @@ export function useTogetherViewModel(initial: Together, usage: StorageUsage | nu
     }
     setRenameOpen(false);
     // Home's pill and the switcher show the name too
-    router.refresh();
+    refreshScreens();
   }
 
   async function leave() {
@@ -169,8 +172,8 @@ export function useTogetherViewModel(initial: Together, usage: StorageUsage | nu
       setPending(false);
       return setError(result.error ?? "We couldn't take you out of it. Try again.");
     }
+    forgetScreens();
     router.replace(result.data.nextTogetherId ? "/home" : "/onboarding/together");
-    router.refresh();
   }
 
   const members: MemberRowData[] = together.members.map((m) => ({
@@ -245,4 +248,9 @@ export function useTogetherViewModel(initial: Together, usage: StorageUsage | nu
     onRename: () => void rename(),
     error,
   };
+}
+
+/** Your Together's data, from this device first (see useScreen) */
+export function useTogetherScreen() {
+  return useScreen(["together"], loadTogether);
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { loadPlaces } from "@/lib/actions/screens";
+import { useScreen } from "../../_lib/use-screen";
+import { useMemo, useState } from "react";
 import type { Route } from "next";
 import type { PlaceCardData } from "@/components/places/places-screen";
 import type { AreaLevel } from "@/components/places/place-filter-sheet";
@@ -126,4 +129,11 @@ export function usePlacesViewModel(data: PlacesViewData) {
       matching: applyFilter(onTab, draft).length,
     },
   };
+}
+
+/** Places' data, from this device first (see useScreen); ?tab=want opens on Want to go */
+export function usePlacesScreen(): PlacesViewData | undefined {
+  const tab: PlaceStatus = useSearchParams().get("tab") === "want" ? "want" : "been";
+  const data = useScreen(["places"], loadPlaces);
+  return useMemo(() => (data ? { ...data, tab } : undefined), [data, tab]);
 }

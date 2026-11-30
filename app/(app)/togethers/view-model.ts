@@ -1,5 +1,8 @@
 "use client";
 
+import { forgetScreens, refreshScreens } from "../_lib/query";
+import { loadTogethers } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import { useEffect, useMemo, useState } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
@@ -25,9 +28,10 @@ export function useTogethersViewModel(togethers: TogetherSummary[]) {
     router.prefetch("/home");
   }, [router]);
 
-  function goHome() {
+  /** `switched`: the current Together changed, so what this device kept is the old one's */
+  function goHome(switched: boolean) {
+    if (switched) forgetScreens();
     router.push("/home");
-    router.refresh();
   }
 
   async function pick(id: string) {
@@ -35,16 +39,16 @@ export function useTogethersViewModel(togethers: TogetherSummary[]) {
     // answer the tap straight away (the screen shows the opening overlay), then switch and go
     setOpening(id);
     setError(null);
-    if (togethers.find((t) => t.id === id)?.current) return goHome();
+    if (togethers.find((t) => t.id === id)?.current) return goHome(false);
     const result = await switchTogether(id);
     if (!result.success) {
       setOpening(null);
       setError(result.error ?? "We couldn't open that Together. Try again.");
-      // the camera flew in; reload the page to bring it back out
-      router.refresh();
+      // the camera flew in; load the list again to bring it back out
+      refreshScreens();
       return;
     }
-    goHome();
+    goHome(true);
   }
 
   async function join() {
@@ -56,7 +60,7 @@ export function useTogethersViewModel(togethers: TogetherSummary[]) {
       setPending(false);
       return setError(result.error ?? "We couldn't join that Together. Try again.");
     }
-    goHome();
+    goHome(true);
   }
 
   async function create() {
@@ -68,8 +72,8 @@ export function useTogethersViewModel(togethers: TogetherSummary[]) {
       setPending(false);
       return setError(result.error ?? "We couldn't make it. Try again.");
     }
+    forgetScreens();
     router.push("/together");
-    router.refresh();
   }
 
   return {
@@ -99,4 +103,9 @@ export function useTogethersViewModel(togethers: TogetherSummary[]) {
     error,
     atLimit: canAddTogether(togethers.length) ? null : `You can be in ${MAX_TOGETHERS} Togethers at most. Leave one to start or join another.`,
   };
+}
+
+/** your Togethers, from this device first (see useScreen) */
+export function useTogethersScreen() {
+  return useScreen(["togethers"], loadTogethers);
 }

@@ -1,10 +1,17 @@
 "use client";
 
+import { GallerySkeleton } from "@/components/files/files-skeletons";
 import { GalleryScreen } from "@/components/files/gallery-screen";
-import type { Gallery, Together } from "@/lib/models";
-import { useGalleryViewModel } from "./view-model";
+import type { GalleryScreenData } from "@/lib/models";
+import { useGalleryScreen, useGalleryViewModel } from "./view-model";
 
-export function GalleryView({ together, gallery }: { together: Together; gallery: Gallery }) {
-  const vm = useGalleryViewModel(gallery, together);
+export function GalleryView() {
+  const data = useGalleryScreen();
+  if (!data) return <GallerySkeleton />;
+  return <Gallery data={data} />;
+}
+
+function Gallery({ data }: { data: GalleryScreenData }) {
+  const vm = useGalleryViewModel(data.gallery, data.together);
   return <GalleryScreen {...vm} />;
 }

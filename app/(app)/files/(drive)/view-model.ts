@@ -1,5 +1,8 @@
 "use client";
 
+import { refreshScreens } from "../../_lib/query";
+import { loadDocuments } from "@/lib/actions/screens";
+import { useScreen } from "../../_lib/use-screen";
 import { useState } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
@@ -64,7 +67,7 @@ export function useDocumentsViewModel(initial: Documents, together: Together, fo
     noun: () => "file",
     onAdded: (added) => {
       setDocs((d) => ({ ...d, files: [...[...added].reverse(), ...d.files] }));
-      router.refresh();
+      refreshScreens();
     },
     onRestored: async () => {
       const fresh = await getDocuments();
@@ -160,8 +163,8 @@ export function useDocumentsViewModel(initial: Documents, together: Together, fo
       setFolderPending(false);
       return setFolderError(result.error ?? TRY_AGAIN);
     }
-    // stays pending until Files takes over. No refresh(): replace already loads /files fresh, and a refresh straight
-    // after it could reload the folder that's just been deleted
+    // stays pending until Files takes over, which loads the drive again as it opens. Nothing reloads here: this
+    // screen would find its folder gone and show "not found" on the way out
     router.replace("/files");
   }
 
@@ -260,4 +263,9 @@ export function useDocumentsViewModel(initial: Documents, together: Together, fo
       onDelete: () => void deleteThisFolder(),
     },
   };
+}
+
+/** Files' folders and documents, from this device first (see useScreen); folders share it */
+export function useDocumentsScreen() {
+  return useScreen(["documents"], loadDocuments);
 }

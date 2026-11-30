@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { getPlaces } from "@/lib/actions/places";
-import { must, requireTogether } from "../../_lib/load";
+import { Suspense } from "react";
+import { ScreenSkeleton } from "@/components/ui/skeleton";
 import { PlacesView } from "./view";
 
 export const metadata: Metadata = { title: "Places" };
 
-export default async function PlacesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  await connection();
-  const [{ tab }] = await Promise.all([searchParams, requireTogether()]);
-  const places = must(await getPlaces(), "your places");
-  return <PlacesView data={{ tab: tab === "want" ? "want" : "been", places }} />;
+/**
+ * No data here: the view shows what this device kept, then what the server says (see _lib/use-screen.ts). It reads
+ * the query string in the browser, so the page itself is static.
+ */
+export default function PlacesPage() {
+  return (
+    <Suspense fallback={<ScreenSkeleton title="Places" segmented rows={4} />}>
+      <PlacesView />
+    </Suspense>
+  );
 }

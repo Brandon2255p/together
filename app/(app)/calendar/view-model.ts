@@ -1,5 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { loadCalendar } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import { useEffect, useState } from "react";
 import type { Route } from "next";
 import type { EventDraft } from "@/components/calendar/add-event-sheet";
@@ -282,4 +285,10 @@ export function useCalendarViewModel(data: CalendarViewData) {
       error: deleteError,
     },
   };
+}
+
+/** the Calendar's data, from this device first (see useScreen); ?day=2026-11-14 opens on that day */
+export function useCalendarScreen() {
+  const day = useSearchParams().get("day");
+  return useScreen(["calendar", day], () => loadCalendar(day));
 }

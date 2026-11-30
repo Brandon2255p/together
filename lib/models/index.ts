@@ -399,4 +399,15 @@ export interface MutationResult {
   error?: string;
 }
 
+/**
+ * What a screen's loader (lib/actions/screens.ts) sends: the screen's data, or why there isn't any. `onboarding`: the
+ * person has no Together yet; `notFound`: the thing in the URL isn't there (or isn't theirs).
+ */
+export type ScreenResult<T> =
+  | { data: T; error?: undefined; onboarding?: undefined; notFound?: undefined }
+  | { data?: undefined; error: string; onboarding?: undefined; notFound?: undefined }
+  | { data?: undefined; error?: undefined; onboarding: true; notFound?: undefined }
+  | { data?: undefined; error?: undefined; onboarding?: undefined; notFound: true };
+
 export * from "./files";
+export * from "./screens";
