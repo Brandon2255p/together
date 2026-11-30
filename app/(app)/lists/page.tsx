@@ -1,26 +1,18 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { getChores, getItemCatalog, getShoppingItems } from "@/lib/actions/lists";
-import { todayKey } from "@/lib/format";
-import { must, requireTogether } from "../_lib/load";
+import { Suspense } from "react";
+import { ScreenSkeleton } from "@/components/ui/skeleton";
 import { ListsView } from "./view";
 
 export const metadata: Metadata = { title: "Lists" };
 
-export default async function ListsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  await connection();
-  const [{ tab }, together] = await Promise.all([searchParams, requireTogether()]);
-  const [shopping, catalog, chores] = await Promise.all([getShoppingItems(), getItemCatalog(), getChores()]);
+/**
+ * No data here: the view shows what this device kept, then what the server says (see _lib/use-screen.ts). It reads
+ * the query string in the browser, so the page itself is static.
+ */
+export default function ListsPage() {
   return (
-    <ListsView
-      data={{
-        tab: tab === "chores" ? "chores" : "shopping",
-        together,
-        today: todayKey(),
-        shopping: must(shopping, "the shopping list"),
-        catalog: must(catalog, "item suggestions"),
-        chores: must(chores, "your chores"),
-      }}
-    />
+    <Suspense fallback={<ScreenSkeleton title="Lists" segmented rows={5} />}>
+      <ListsView />
+    </Suspense>
   );
 }

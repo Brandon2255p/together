@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import type { AppTab } from "@/components/layout/app-shell";
 import { browserBackend } from "@/lib/backend/browser";
 import { setUpPwa } from "./_lib/pwa";
@@ -11,12 +12,12 @@ const TABS: AppTab[] = ["home", "lists", "calendar", "places", "wishlist"];
 const SETTLE_MS = 400;
 
 /**
- * Live sync: when anything in the Together changes, the page reloads its data from the server (`router.refresh()`
- * keeps client state like open sheets; view-models take the new data through useServerState). A tab that was in
- * the background catches up when it's shown again.
+ * Live sync: when anything in the Together changes, every screen's data is marked out of date and the open screen
+ * loads it again in the background (view-models take the new data through useServerState, so open sheets stay
+ * open). A tab that was in the background catches up when it's shown again.
  */
 function useLiveTogether() {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let missed = false;
@@ -27,13 +28,13 @@ function useLiveTogether() {
           missed = true;
           return;
         }
-        router.refresh();
+        void queryClient.invalidateQueries();
       }, SETTLE_MS);
     };
     const onVisible = () => {
       if (document.visibilityState === "visible" && missed) {
         missed = false;
-        router.refresh();
+        void queryClient.invalidateQueries();
       }
     };
     const stop = browserBackend.watchTogether(refresh);
@@ -43,7 +44,7 @@ function useLiveTogether() {
       stop();
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [router]);
+  }, [queryClient]);
 }
 
 /**

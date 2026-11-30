@@ -1,10 +1,17 @@
 "use client";
 
 import { ProfileScreen } from "@/components/profile/profile-screen";
-import type { Together } from "@/lib/models";
-import { useProfileViewModel } from "./view-model";
+import { ScreenSkeleton } from "@/components/ui/skeleton";
+import type { ProfileScreenData } from "@/lib/models";
+import { useProfileScreen, useProfileViewModel } from "./view-model";
 
-export function ProfileView({ together, vapidPublicKey }: { together: Together; vapidPublicKey: string | null }) {
-  const vm = useProfileViewModel(together, vapidPublicKey);
+export function ProfileView() {
+  const data = useProfileScreen();
+  if (!data) return <ScreenSkeleton title="You" back="button" card rows={2} />;
+  return <Profile data={data} />;
+}
+
+function Profile({ data }: { data: ProfileScreenData }) {
+  const vm = useProfileViewModel(data.together, data.vapidPublicKey);
   return <ProfileScreen {...vm} />;
 }

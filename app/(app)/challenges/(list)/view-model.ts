@@ -1,5 +1,7 @@
 "use client";
 
+import { loadChallenges } from "@/lib/actions/screens";
+import { useScreen } from "../../_lib/use-screen";
 import { useState } from "react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
@@ -100,4 +102,9 @@ export function useChallengesViewModel(data: ChallengesViewData) {
     sheet,
     error: null,
   };
+}
+
+/** Challenges' data, from this device first (see useScreen) */
+export function useChallengesScreen() {
+  return useScreen(["challenges"], loadChallenges);
 }

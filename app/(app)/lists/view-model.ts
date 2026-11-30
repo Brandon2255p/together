@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { loadLists } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
+import { useMemo, useState } from "react";
 import type { ListsTab } from "@/components/lists/lists-screen";
 import type { ItemDraft } from "@/components/lists/item-sheet";
 import type { ShoppingRowData } from "@/components/lists/shopping-panel";
@@ -192,4 +195,11 @@ export function useListsViewModel(data: ListsViewData) {
     },
     addChore: choreSheet.sheet,
   };
+}
+
+/** Lists' data, from this device first (see useScreen); ?tab=chores opens on Chores */
+export function useListsScreen(): ListsViewData | undefined {
+  const tab: ListsTab = useSearchParams().get("tab") === "chores" ? "chores" : "shopping";
+  const data = useScreen(["lists"], loadLists);
+  return useMemo(() => (data ? { ...data, tab } : undefined), [data, tab]);
 }

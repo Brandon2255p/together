@@ -1,7 +1,10 @@
 "use client";
 
+import { refreshScreens } from "../_lib/query";
+import { loadGallery } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getGallery, galleryMonths, moveToBin, signedFileUrls } from "@/lib/actions/files";
 import { decryptFile } from "@/lib/files/crypto";
 import { prepareMedia } from "@/lib/files/client/media";
@@ -42,7 +45,6 @@ type BlobUrls = Record<string, string>;
  * here with the Together's key and shown from blob: URLs, which are let go when the screen closes.
  */
 export function useGalleryViewModel(initial: Gallery, together: Together): GalleryScreenProps {
-  const router = useRouter();
   const params = useSearchParams();
   const [gallery, setGallery] = useServerState(initial);
   const [query, setQuery] = useState("");
@@ -268,7 +270,7 @@ export function useGalleryViewModel(initial: Gallery, together: Together): Galle
     setGallery((g) => ({ ...g, items: g.items.filter((i) => i.id !== file.id), months: removeFromMonths(g.months, file) }));
     if (after) show(after.id, "replace");
     else closeViewer();
-    router.refresh();
+    refreshScreens();
   }
 
   // ---- what the screen shows -------------------------------------------------------------------------------------
@@ -360,4 +362,9 @@ async function blobUrlOf(url: string, keys: Parameters<typeof decryptFile>[1], f
   const blobUrl = URL.createObjectURL(blob);
   made.add(blobUrl);
   return blobUrl;
+}
+
+/** the Gallery's first page and its months, from this device first (see useScreen) */
+export function useGalleryScreen() {
+  return useScreen(["gallery"], loadGallery);
 }

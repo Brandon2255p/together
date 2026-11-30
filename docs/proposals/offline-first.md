@@ -1,6 +1,7 @@
 # Offline-first: why Together is slow, and how to make data local by default
 
-**Status:** proposal, nothing implemented. Measured 30 Nov 2026 from Cape Town against production
+**Status:** the "Now" plan (section 3) is implemented, except the offline save queue: saves still need the network
+and roll back when it's gone. See "Local first" in `AGENTS.md`. PowerSync is still a proposal. Measured 30 Nov 2026 from Cape Town against production
 (`together.openprocess.me`) and a local production build on the stub backend.
 
 **In one line:** the app is slow because every screen and every save goes Cape Town → Frankfurt and back at least

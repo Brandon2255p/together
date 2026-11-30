@@ -1,5 +1,8 @@
 "use client";
 
+import { forgetEverything, refreshScreens } from "../_lib/query";
+import { loadProfile } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { setMyName } from "@/lib/actions/profile";
@@ -109,7 +112,7 @@ export function useProfileViewModel(together: Together, vapidPublicKey: string |
     }
     setNote("Saved ✓");
     setTimeout(() => setNote(null), 2000);
-    router.refresh();
+    refreshScreens();
   }
 
   async function onSignOut() {
@@ -126,8 +129,8 @@ export function useProfileViewModel(together: Together, vapidPublicKey: string |
       setError(signOutError.message);
       return;
     }
+    await forgetEverything();
     router.replace("/sign-in");
-    router.refresh();
   }
 
   return {
@@ -152,4 +155,9 @@ export function useProfileViewModel(together: Together, vapidPublicKey: string |
     backHref: "/home" as const,
     error,
   };
+}
+
+/** the You screen's data, from this device first (see useScreen) */
+export function useProfileScreen() {
+  return useScreen(["profile"], loadProfile);
 }

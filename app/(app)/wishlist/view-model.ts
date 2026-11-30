@@ -1,5 +1,7 @@
 "use client";
 
+import { loadWishlist } from "@/lib/actions/screens";
+import { useScreen } from "../_lib/use-screen";
 import { useState } from "react";
 import type { GoalDraft, WishDraft } from "@/components/wishlist/wish-sheets";
 import type { GoalCardData, WishCardData, WishlistTab } from "@/components/wishlist/wishlist-screen";
@@ -242,4 +244,9 @@ export function useWishlistViewModel(data: WishlistViewData) {
       error: savingsError,
     },
   };
+}
+
+/** the Wishlist's data, from this device first (see useScreen) */
+export function useWishlistScreen() {
+  return useScreen(["wishlist"], loadWishlist);
 }

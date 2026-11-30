@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { notFound } from "next/navigation";
-import { getChallenge } from "@/lib/actions/challenges";
-import { todayKey } from "@/lib/format";
-import { requireTogether } from "../../_lib/load";
 import { ChallengeView } from "./view";
 
 export const metadata: Metadata = { title: "Challenge" };
 
+/** no data here: the view shows what this device kept, then what the server says (see _lib/use-screen.ts) */
 export default async function ChallengePage({ params }: { params: Promise<{ id: string }> }) {
-  await connection();
-  const [{ id }, together] = await Promise.all([params, requireTogether()]);
-  const { data } = await getChallenge(id);
-  if (!data) notFound();
-  return <ChallengeView data={{ together, today: todayKey(), challenge: data }} />;
+  const { id } = await params;
+  return <ChallengeView id={id} />;
 }

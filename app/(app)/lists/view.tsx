@@ -5,9 +5,16 @@ import { ChoresPanel } from "@/components/lists/chores-panel";
 import { ItemSheet } from "@/components/lists/item-sheet";
 import { ListsScreen } from "@/components/lists/lists-screen";
 import { ShoppingPanel } from "@/components/lists/shopping-panel";
-import { useListsViewModel, type ListsViewData } from "./view-model";
+import { ScreenSkeleton } from "@/components/ui/skeleton";
+import { useListsScreen, useListsViewModel, type ListsViewData } from "./view-model";
 
-export function ListsView({ data }: { data: ListsViewData }) {
+export function ListsView() {
+  const data = useListsScreen();
+  if (!data) return <ScreenSkeleton title="Lists" segmented rows={5} />;
+  return <Lists data={data} />;
+}
+
+function Lists({ data }: { data: ListsViewData }) {
   const { tab, onTabChange, shopping, chores, addChore } = useListsViewModel(data);
   const { sheet: itemSheet, ...shoppingPanel } = shopping;
   return (
